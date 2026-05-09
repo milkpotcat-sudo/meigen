@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quote Widget</title>
+
+<style>
+  body {
+    margin: 0;
+    background: transparent;
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+
+  /* 外枠（紙） */
+  .paper {
+    width: 320px;
+    padding: 22px 20px 20px;
+    background: #FAF5F4;
+    color: #8C817B;
+    border-radius: 14px;
+    position: relative;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.07);
+    line-height: 1.8; /* 呼吸サイズ */
+    font-size: 14px;
+    word-break: break-word;
+    cursor: pointer;
+    overflow: hidden;
+
+    animation: floaty 6s ease-in-out infinite;
+  }
+
+  /* 紙がふわっと揺れる */
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2px); }
+  }
+
+  /* うっすら質感レイヤー */
+  .paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(140,129,123,0.06) 1px, transparent 1px);
+    background-size: 6px 6px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* マスキングテープ */
+  .tape {
+    position: absolute;
+    top: -10px;
+    width: 92px;
+    height: 22px;
+    background: rgba(255,255,255,0.65);
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+    transform: rotate(-3deg);
+    left: 40px; /* JSで上書き */
+  }
+
+  .quote {
+    position: relative;
+    white-space: pre-wrap;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .author {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(140,129,123,0.65);
+    text-align: right;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="paper" onclick="nextQuote()">
+  <div id="tape" class="tape"></div>
+  <div id="quote" class="quote"></div>
+</div>
+
+<script>
+const quotes = [
+`大切なのは、自分のしたいことを自分で知ってるってことだよ\n- スナフキン`,
+`だめだよ。僕は孤独になりたいんだ。来年の春、また会おう。\n- スナフキン`,
+`人の好みは千差万別だと思います。\n- スナフキン`,
+`心の繋がった仲間こそ、ルビーにも勝る美しいルビーさ。\n- スナフキン`,
+`僕のものではないよ、だけど僕が見ている間は 僕のものなのかもね\n- スナフキン`,
+`僕は世の中のこと全てを忘れて暮らせたらどんなにいいかと思ってるんだ\n- スナフキン`,
+`何でも自分のものにして持って帰ろうとすると難しいものなんだよ。\n- スナフキン`,
+`自分できれいだと思うものは、なんでも僕のものさ。\n- スナフキン`,
+`ね、なにが起こったって、わたしにはちゃんとあなたがわかるのよ\n- ムーミンママ`,
+`わたし、今日はなにか、いつもとちがうことをしたくなったわ\n- ムーミンママ`,
+`生きるってことは、平和じゃないんですよ\n- スナフキン`,
+`これから、なにもかもがうまくいくんだ\n- ムーミントロール`,
+`そうしたら、あたしだってプリマドンナになりたいわ\n- ミーサ`,
+`さあ、明日もまた長い、いい日でしょうよ。\n- ムーミンママ`,
+`なんだってできるわ。だけど、なにもやらないでいましょ。\n- ミムラ`
+];
+
+let currentIndex = -1;
+
+function randomQuoteIndex() {
+  return Math.floor(Math.random() * quotes.length);
+}
+
+function randomTape() {
+  const tape = document.getElementById("tape");
+  const left = 20 + Math.random() * 180; // 位置ランダム
+  const rot = -6 + Math.random() * 12;    // 角度ランダム
+  tape.style.left = left + "px";
+  tape.style.transform = `rotate(${rot}deg)`;
+}
+
+function renderQuote(index) {
+  const parts = quotes[index].split("\n");
+
+  document.getElementById("quote").style.animation = "none";
+  void document.getElementById("quote").offsetWidth; // reflow
+  document.getElementById("quote").style.animation = "fadeIn 0.6s ease forwards";
+
+  document.getElementById("quote").innerHTML =
+    parts[0] + "<span class='author'>" + (parts[1] || "") + "</span>";
+
+  randomTape();
+}
+
+function init() {
+  currentIndex = randomQuoteIndex();
+  renderQuote(currentIndex);
+}
+
+function nextQuote() {
+  let newIndex;
+  do {
+    newIndex = randomQuoteIndex();
+  } while (newIndex === currentIndex);
+
+  currentIndex = newIndex;
+  renderQuote(currentIndex);
+}
+
+init();
+</script>
+
+</body>
+</html>
